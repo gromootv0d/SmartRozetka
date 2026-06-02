@@ -11,6 +11,7 @@ from tkinter import messagebox, ttk
 from . import APP_NAME
 from .config import Config
 from .icon import ico_path
+from .log_viewer import LogWindow
 from .yandex import YandexError, YandexHome
 
 
@@ -108,9 +109,11 @@ class SettingsWindow:
 
         # --- Кнопки ---
         btns = ttk.Frame(frm)
-        btns.grid(row=r, column=0, columnspan=2, sticky="e", pady=(12, 0))
-        ttk.Button(btns, text="Отмена", command=self._close).grid(row=0, column=0, padx=4)
-        ttk.Button(btns, text="Сохранить", command=self._save).grid(row=0, column=1, padx=4)
+        btns.grid(row=r, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+        btns.columnconfigure(0, weight=1)
+        ttk.Button(btns, text="Журнал…", command=self._open_logs).grid(row=0, column=0, sticky="w")
+        ttk.Button(btns, text="Отмена", command=self._close).grid(row=0, column=1, padx=4)
+        ttk.Button(btns, text="Сохранить", command=self._save).grid(row=0, column=2, padx=4)
 
         win.protocol("WM_DELETE_WINDOW", self._close)
         win.update_idletasks()
@@ -295,6 +298,9 @@ class SettingsWindow:
             return
         self._on_save(cfg)
         self._close()
+
+    def _open_logs(self) -> None:
+        LogWindow(self._root)
 
     def _close(self) -> None:
         self._win.destroy()

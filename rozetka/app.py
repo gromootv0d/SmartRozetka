@@ -14,6 +14,7 @@ import logging
 import queue
 import sys
 import threading
+from logging.handlers import RotatingFileHandler
 
 import tkinter as tk
 
@@ -23,6 +24,7 @@ from . import APP_NAME, __version__
 from . import autostart, config
 from .config import LOG_PATH, Config
 from .icon import ico_path, make_icon
+from .log_viewer import LogWindow
 from .monitor import Monitor, MonitorState
 from .settings_ui import SettingsWindow
 
@@ -30,11 +32,12 @@ log = logging.getLogger("rozetka")
 
 
 def _setup_logging() -> None:
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-        handlers=[logging.FileHandler(LOG_PATH, encoding="utf-8")],
+    # Ротация: файл до ~512 КБ, храним 3 предыдущих — журнал не разрастается
+    handler = RotatingFileHandler(
+        LOG_PATH, maxBytes=512 * 1024, backupCount=3, encoding="utf-8"
     )
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    logging.basicConfig(level=logging.INFO, handlers=[handler])
 
 
 def _single_instance() -> bool:
@@ -70,6 +73,7 @@ class TrayApp:
             except tk.TclError:
                 pass
         self._settings_open = False
+        self._log_win: "LogWindow | None" = None
 
         self._monitor = Monitor(self._cfg, on_update=self._on_monitor_update)
         self._icon = pystray.Icon(
@@ -86,6 +90,7 @@ class TrayApp:
             pystray.MenuItem(lambda item: self._build_title(self._latest), None, enabled=False),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Настройки…", self._menu_settings, default=True),
+            pystray.MenuItem("Журнал…", self._menu_logs),
             pystray.MenuItem("Проверить сейчас", self._menu_check_now),
             pystray.MenuItem(
                 "Автоматический контроль",
@@ -119,6 +124,9 @@ class TrayApp:
 
     def _menu_settings(self, icon, item) -> None:
         self._queue.put("settings")
+
+    def _menu_logs(self, icon, item) -> None:
+        self._queue.put("logs")
 
     def _menu_check_now(self, icon, item) -> None:
         self._monitor.trigger_now()
@@ -161,6 +169,8 @@ class TrayApp:
                 cmd = self._queue.get_nowait()
                 if cmd == "settings":
                     self._open_settings()
+                elif cmd == "logs":
+                    self._open_logs()
                 elif cmd == "quit":
                     self._shutdown()
                     return
@@ -195,6 +205,15 @@ class TrayApp:
                 self._settings_open = False
 
         self._root.after(200, watch_closed)
+
+    def _open_logs(self) -> None:
+        # Если окно уже открыто — просто обновим и поднимем его
+        if self._log_win is not None and self._log_win._win.winfo_exists():
+            self._log_win.reload()
+            self._log_win._win.deiconify()
+            self._log_win._win.focus_force()
+            return
+        self._log_win = LogWindow(self._root)
 
     def _shutdown(self) -> None:
         log.info("Завершение работы")
