@@ -7,7 +7,7 @@ a = Analysis(
     ['run.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[('assets/icon.ico', 'assets')],
     hiddenimports=['PIL._tkinter_finder'],
     hookspath=[],
     runtime_hooks=[],
@@ -38,5 +38,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=None,              # сюда можно подложить путь к .ico
+    icon='assets/icon.ico', # иконка самого .exe
 )

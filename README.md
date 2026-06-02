@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon.png" width="112" alt="RozetkaBattery"></p>
+
 # RozetkaBattery 🔌🔋
 
 Маленькое приложение для **Windows**, которое живёт в трее и управляет умной
@@ -133,9 +135,11 @@ rozetka/
 ├─ autostart.py    # автозапуск через реестр
 ├─ settings_ui.py  # окно настроек (Tkinter)
 └─ icon.py         # иконка-батарейка для трея
-run.py             # точка входа для .exe
-RozetkaBattery.spec# конфигурация сборки PyInstaller
-build.bat          # сборка одной командой
+run.py                  # точка входа для .exe
+RozetkaBattery.spec     # конфигурация сборки PyInstaller
+build.bat               # сборка одной командой
+assets/icon.ico         # иконка приложения (и для .exe, и для окон)
+tools/generate_icon.py  # пересоздать иконку: python tools/generate_icon.py
 ```
 
 ## Безопасность

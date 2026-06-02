@@ -22,7 +22,7 @@ import pystray
 from . import APP_NAME, __version__
 from . import autostart, config
 from .config import LOG_PATH, Config
-from .icon import make_icon
+from .icon import ico_path, make_icon
 from .monitor import Monitor, MonitorState
 from .settings_ui import SettingsWindow
 
@@ -63,6 +63,12 @@ class TrayApp:
         # Скрытый корень Tk — нужен для окна настроек и для цикла обработки очереди
         self._root = tk.Tk()
         self._root.withdraw()
+        self._ico = ico_path()
+        if self._ico:
+            try:
+                self._root.iconbitmap(self._ico)
+            except tk.TclError:
+                pass
         self._settings_open = False
 
         self._monitor = Monitor(self._cfg, on_update=self._on_monitor_update)

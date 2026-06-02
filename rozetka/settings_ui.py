@@ -10,6 +10,7 @@ from tkinter import messagebox, ttk
 
 from . import APP_NAME
 from .config import Config
+from .icon import ico_path
 from .yandex import YandexError, YandexHome
 
 
@@ -34,6 +35,12 @@ class SettingsWindow:
         win.title(f"{APP_NAME} — настройки")
         win.resizable(False, False)
         win.attributes("-topmost", True)
+        _ico = ico_path()
+        if _ico:
+            try:
+                win.iconbitmap(_ico)
+            except tk.TclError:
+                pass
 
         frm = ttk.Frame(win, padding=16)
         frm.grid(row=0, column=0, sticky="nsew")

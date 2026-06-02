@@ -2,9 +2,24 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
 from typing import Optional
 
 from PIL import Image, ImageDraw
+
+
+def ico_path() -> Optional[str]:
+    """Путь к assets/icon.ico — работает и в .exe (PyInstaller), и из исходников.
+
+    Возвращает None, если файл не найден.
+    """
+    if getattr(sys, "frozen", False):
+        base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    else:
+        base = Path(__file__).resolve().parent.parent
+    candidate = base / "assets" / "icon.ico"
+    return str(candidate) if candidate.exists() else None
 
 
 def make_icon(percent: int = -1, plug_on: Optional[bool] = None, enabled: bool = True) -> Image.Image:
