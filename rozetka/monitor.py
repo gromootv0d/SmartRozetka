@@ -120,7 +120,8 @@ class Monitor:
         )
 
         if not cfg.enabled:
-            self._set_state(last_action="Контроль выключен")
+            # Пауза — это не ошибка, чистим устаревший текст ошибки
+            self._set_state(last_action="Контроль выключен", last_error="")
             return
 
         errors = cfg.validate()
@@ -131,6 +132,10 @@ class Monitor:
         if battery.percent < 0:
             self._set_state(last_error="Не удалось прочитать уровень заряда")
             return
+
+        # Настройки валидны и заряд прочитан — сбрасываем устаревшую ошибку
+        # (например, ту, что осталась с первого запуска при пустом конфиге)
+        self._set_state(last_error="")
 
         # Определяем целевое состояние розетки по порогам
         desired = self._desired_target(battery.percent, cfg)
